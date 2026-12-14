@@ -1,0 +1,23 @@
+services:
+  pg:
+    image: postgres:16
+    container_name: dba-u4-pg
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    ports:
+      - "5433:5432"
+    volumes:
+      - dba_u4_pg_data:/var/lib/postgresql/data
+
+  mongo:
+    image: mongo:7
+    container_name: dba-u4-mongo
+    ports:
+      - "27018:27017"
+    volumes:
+      - dba_u4_mongo_data:/data/db
+
+volumes:
+  dba_u4_pg_data:
+  dba_u4_mongo_data:
