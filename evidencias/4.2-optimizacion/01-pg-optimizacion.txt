@@ -1,0 +1,74 @@
+--antes filtro con funcion sobre la columna, SELECT *
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM ventas
+WHERE EXTRACT(YEAR FROM fecha_venta) = 2025
+  AND EXTRACT(MONTH FROM fecha_venta) = 6;
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Seq Scan on ventas  (cost=0.00..1422.00 rows=1 width=36) (actual time=0.717..47.225 rows=2178 loops=1)
+   Filter: ((EXTRACT(year FROM fecha_venta) = '2025'::numeric) AND (EXTRACT(month FROM fecha_venta) = '6'::numeric))
+   Rows Removed by Filter: 47822
+   Buffers: shared hit=422
+ Planning:
+   Buffers: shared hit=70 read=3
+ Planning Time: 4.620 ms
+ Execution Time: 47.634 ms
+(8 rows)
+
+
+--despues filtro por rango, solo columnas necesarias
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, idcliente, importe FROM ventas
+WHERE fecha_venta >= DATE '2025-06-01'
+  AND fecha_venta <  DATE '2025-07-01';
+                                                QUERY PLAN                                                
+----------------------------------------------------------------------------------------------------------
+ Seq Scan on ventas  (cost=0.00..1172.00 rows=2246 width=15) (actual time=0.011..3.655 rows=2178 loops=1)
+   Filter: ((fecha_venta >= '2025-06-01'::date) AND (fecha_venta < '2025-07-01'::date))
+   Rows Removed by Filter: 47822
+   Buffers: shared hit=422
+ Planning:
+   Buffers: shared hit=7 read=1
+ Planning Time: 1.030 ms
+ Execution Time: 3.748 ms
+(8 rows)
+
+
+-- Estadisticas antes de actualizar
+SELECT relname, n_live_tup, last_analyze, last_autoanalyze
+FROM pg_stat_user_tables WHERE relname = 'ventas';
+ relname | n_live_tup | last_analyze |       last_autoanalyze        
+---------+------------+--------------+-------------------------------
+ ventas  |      50000 |              | 2026-12-14 00:53:16.409953+00
+(1 row)
+
+
+ANALYZE ventas;
+ANALYZE
+
+--estadisticas despues
+SELECT relname, n_live_tup, last_analyze, last_autoanalyze
+FROM pg_stat_user_tables WHERE relname = 'ventas';
+ relname | n_live_tup |         last_analyze          |       last_autoanalyze        
+---------+------------+-------------------------------+-------------------------------
+ ventas  |      50000 | 2026-12-16 07:45:20.642294+00 | 2026-12-14 00:53:16.409953+00
+(1 row)
+
+
+--consulta reescrita con estadisticas nuevas
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, idcliente, importe FROM ventas
+WHERE fecha_venta >= DATE '2025-06-01'
+  AND fecha_venta <  DATE '2025-07-01';
+                                                QUERY PLAN                                                
+----------------------------------------------------------------------------------------------------------
+ Seq Scan on ventas  (cost=0.00..1172.00 rows=2172 width=15) (actual time=0.010..3.654 rows=2178 loops=1)
+   Filter: ((fecha_venta >= '2025-06-01'::date) AND (fecha_venta < '2025-07-01'::date))
+   Rows Removed by Filter: 47822
+   Buffers: shared hit=422
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.335 ms
+ Execution Time: 3.802 ms
+(8 rows)
+

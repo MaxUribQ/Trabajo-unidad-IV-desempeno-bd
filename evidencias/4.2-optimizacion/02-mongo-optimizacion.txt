@@ -1,0 +1,23 @@
+bdventas> | | | | | | | | [Function: resumen]
+bdventas> 
+bdventas> 
+bdventas> --- antes: sin proyeccion ---
+etapa: COLLSCAN
+tiempo ms: 138
+docs examinados: 50000
+docs devueltos: 2178
+
+bdventas> 
+bdventas> 
+bdventas> | | | --- despues: con proyeccion ---
+etapa: PROJECTION_SIMPLE
+tiempo ms: 29
+docs examinados: 50000
+docs devueltos: 2178
+
+bdventas> 
+bdventas> --- estadisticas de coleccion ---
+
+bdventas> 
+bdventas> documentos: 50000 | tamano: 6595194 | indices: 1
+
