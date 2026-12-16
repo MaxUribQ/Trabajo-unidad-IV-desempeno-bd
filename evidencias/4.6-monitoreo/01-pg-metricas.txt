@@ -1,0 +1,63 @@
+-- el tamaño de la base de datos y de las tablas
+SELECT pg_size_pretty(pg_database_size(current_database())) AS tamano_bd;
+ tamano_bd 
+-----------
+ 13 MB
+(1 row)
+
+SELECT relname, pg_size_pretty(pg_total_relation_size(relid)) AS total,
+       pg_size_pretty(pg_indexes_size(relid)) AS indices
+FROM pg_stat_user_tables ORDER BY pg_total_relation_size(relid) DESC;
+ relname |  total  | indices 
+---------+---------+---------
+ ventas  | 5664 kB | 2256 kB
+(1 row)
+
+
+--conexiones
+SELECT count(*) AS conexiones_actuales,
+       (SELECT setting::int FROM pg_settings WHERE name = 'max_connections') AS max_conexiones
+FROM pg_stat_activity;
+ conexiones_actuales | max_conexiones 
+---------------------+----------------
+                   9 |            100
+(1 row)
+
+
+--throughput, cache y errores
+SELECT xact_commit, xact_rollback, deadlocks, temp_files,
+       blks_read, blks_hit,
+       round(100.0 * blks_hit / NULLIF(blks_hit + blks_read, 0), 2) AS cache_hit_pct
+FROM pg_stat_database WHERE datname = current_database();
+ xact_commit | xact_rollback | deadlocks | temp_files | blks_read | blks_hit | cache_hit_pct 
+-------------+---------------+-----------+------------+-----------+----------+---------------
+        1327 |             2 |         1 |          0 |       953 |   770035 |         99.88
+(1 row)
+
+
+--las consultas activas y bloqueos
+SELECT pid, state, now() - query_start AS duracion, wait_event_type, left(query, 60) AS consulta
+FROM pg_stat_activity WHERE datname = current_database() AND state <> 'idle';
+ pid | state  | duracion | wait_event_type |                           consulta                           
+-----+--------+----------+-----------------+--------------------------------------------------------------
+ 243 | active | 00:00:00 |                 | SELECT pid, state, now() - query_start AS duracion, wait_eve
+(1 row)
+
+
+-- los escaneos e indices
+SELECT relname, seq_scan, idx_scan, n_live_tup, n_dead_tup
+FROM pg_stat_user_tables WHERE relname = 'ventas';
+ relname | seq_scan | idx_scan | n_live_tup | n_dead_tup 
+---------+----------+----------+------------+------------
+ ventas  |       16 |        3 |      50000 |          0
+(1 row)
+
+SELECT indexrelname, idx_scan FROM pg_stat_user_indexes WHERE relname = 'ventas' ORDER BY idx_scan DESC;
+      indexrelname       | idx_scan 
+-------------------------+----------
+ idx_ventas_cliente      |        1
+ idx_ventas_estado_fecha |        1
+ idx_ventas_fecha        |        1
+ ventas_pkey             |        0
+(4 rows)
+

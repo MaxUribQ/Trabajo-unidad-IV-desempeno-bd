@@ -1,0 +1,38 @@
+bdventas> 
+bdventas> version: 7.0.43 | uptime (s): 3810
+
+bdventas> conexiones actuales: 5 | disponibles: 45729
+
+bdventas> opcounters: {"insert":{"high":0,"low":52002,"unsigned":false},"query":{"high":0,"low":10017,"unsigned":false},"update":{"high":0,"low":20026,"unsigned":false},"delete":{"high":0,"low":0,"unsigned":false},"getmore":{"high":0,"low":0,"unsigned":false},"command":{"high":0,"low":170,"unsigned":false}}
+
+bdventas> memoria residente (MB): 221
+
+bdventas> 
+bdventas> | cache en uso (MB): 29.6 de 1274
+
+bdventas> 
+bdventas> | datos (MB): 15.81 | almacenamiento (MB): 4.26 | indices (MB): 1.84
+
+bdventas> operaciones activas: 4
+
+bdventas> [
+  {
+    name: 'idcliente_1',
+    accesses: {
+      ops: Long('2')
+    }
+  },
+  {
+    name: 'estado_1_fecha_venta_-1',
+    accesses: {
+      ops: Long('8')
+    }
+  },
+  {
+    name: '_id_',
+    accesses: {
+      ops: Long('0')
+    }
+  }
+]
+
