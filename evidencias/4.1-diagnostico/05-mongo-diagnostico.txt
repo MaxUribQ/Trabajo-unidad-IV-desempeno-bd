@@ -1,0 +1,155 @@
+bdventas> version: 7.0.43
+
+bdventas> 
+bdventas> --- explain consulta por cliente ---
+
+bdventas> {
+  explainVersion: '1',
+  queryPlanner: {
+    namespace: 'bdventas.ventas',
+    indexFilterSet: false,
+    parsedQuery: {
+      idcliente: {
+        '$eq': 101
+      }
+    },
+    queryHash: '3B19B198',
+    planCacheKey: '3B19B198',
+    optimizationTimeMillis: 9,
+    maxIndexedOrSolutionsReached: false,
+    maxIndexedAndSolutionsReached: false,
+    maxScansToExplodeReached: false,
+    winningPlan: {
+      stage: 'COLLSCAN',
+      filter: {
+        idcliente: {
+          '$eq': 101
+        }
+      },
+      direction: 'forward'
+    },
+    rejectedPlans: []
+  },
+  executionStats: {
+    executionSuccess: true,
+    nReturned: 24,
+    executionTimeMillis: 92,
+    totalKeysExamined: 0,
+    totalDocsExamined: 50000,
+    executionStages: {
+      stage: 'COLLSCAN',
+      filter: {
+        idcliente: {
+          '$eq': 101
+        }
+      },
+      nReturned: 24,
+      executionTimeMillisEstimate: 27,
+      works: 50001,
+      advanced: 24,
+      needTime: 49976,
+      needYield: 0,
+      saveState: 50,
+      restoreState: 50,
+      isEOF: 1,
+      direction: 'forward',
+      docsExamined: 50000
+    }
+  },
+  command: {
+    find: 'ventas',
+    filter: {
+      idcliente: 101
+    },
+    '$db': 'bdventas'
+  },
+  serverInfo: {
+    host: 'a6d42748963a',
+    port: 27017,
+    version: '7.0.43',
+    gitVersion: 'ef5a7d3480b59feae13d564376129fc4ceee6177'
+  },
+  serverParameters: {
+    internalQueryFacetBufferSizeBytes: 104857600,
+    internalQueryFacetMaxOutputDocSizeBytes: 104857600,
+    internalLookupStageIntermediateDocumentMaxSizeBytes: 104857600,
+    internalDocumentSourceGroupMaxMemoryBytes: 104857600,
+    internalQueryMaxBlockingSortMemoryUsageBytes: 104857600,
+    internalQueryProhibitBlockingMergeOnMongoS: 0,
+    internalQueryMaxAddToSetBytes: 104857600,
+    internalDocumentSourceSetWindowFieldsMaxMemoryBytes: 104857600,
+    internalQueryFrameworkControl: 'forceClassicEngine'
+  },
+  ok: 1
+}
+
+bdventas> 
+bdventas> --- opcounters ---
+
+bdventas> {
+  insert: Long('0'),
+  query: Long('7'),
+  update: Long('0'),
+  delete: Long('0'),
+  getmore: Long('0'),
+  command: Long('27')
+}
+
+bdventas> 
+bdventas> --- connections ---
+
+bdventas> {
+  current: 5,
+  available: 45729,
+  totalCreated: 5,
+  rejected: 0,
+  active: 2,
+  queuedForEstablishment: Long('0'),
+  establishmentRateLimit: {
+    rejected: Long('0'),
+    exempted: Long('0'),
+    interruptedDueToClientDisconnect: Long('0')
+  },
+  threaded: 5,
+  exhaustIsMaster: 0,
+  exhaustHello: 0,
+  awaitingTopologyChanges: 1
+}
+
+bdventas> 
+bdventas> --- memoria ---
+
+bdventas> {
+  bits: 64,
+  resident: 157,
+  virtual: 566,
+  supported: true
+}
+
+bdventas> 
+bdventas> --- cache WiredTiger ---
+
+bdventas> bytes en cache: 7981754
+
+bdventas> cache maxima: 1335885824
+
+bdventas> 
+bdventas> --- tamano ---
+
+bdventas> {
+  db: 'bdventas',
+  collections: Long('1'),
+  views: Long('0'),
+  objects: Long('50000'),
+  avgObjSize: 131.90388,
+  dataSize: 6595194,
+  storageSize: 1937408,
+  indexes: Long('1'),
+  indexSize: 507904,
+  totalSize: 2445312,
+  scaleFactor: Long('1'),
+  fsUsedSize: 59830337536,
+  fsTotalSize: 1081101176832,
+  ok: 1
+}
+

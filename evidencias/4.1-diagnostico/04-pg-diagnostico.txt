@@ -1,0 +1,64 @@
+SELECT version();
+                                                       version                                                        
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 16.15 (Debian 16.15-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+
+-- Consulta por cliente
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT * FROM ventas WHERE idcliente = 101;
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Seq Scan on ventas  (cost=0.00..1047.00 rows=24 width=36) (actual time=4.324..13.342 rows=24 loops=1)
+   Filter: (idcliente = 101)
+   Rows Removed by Filter: 49976
+   Buffers: shared read=422
+ Planning:
+   Buffers: shared hit=57 read=18 dirtied=1
+ Planning Time: 11.230 ms
+ Execution Time: 13.779 ms
+(8 rows)
+
+
+-- Throughput acumulado
+SELECT datname, xact_commit, xact_rollback, tup_inserted, tup_updated, tup_deleted
+FROM pg_stat_database WHERE datname = current_database();
+ datname  | xact_commit | xact_rollback | tup_inserted | tup_updated | tup_deleted 
+----------+-------------+---------------+--------------+-------------+-------------
+ bdventas |         935 |             0 |        50052 |           3 |           0
+(1 row)
+
+
+-- Sesiones
+SELECT pid, usename, state, wait_event_type, wait_event, query
+FROM pg_stat_activity WHERE datname = current_database();
+ pid | usename  | state  | wait_event_type | wait_event |                              query                               
+-----+----------+--------+-----------------+------------+------------------------------------------------------------------
+ 129 | postgres | active |                 |            | SELECT pid, usename, state, wait_event_type, wait_event, query\r+
+     |          |        |                 |            | FROM pg_stat_activity WHERE datname = current_database();
+(1 row)
+
+
+-- Tamano
+SELECT pg_size_pretty(pg_database_size(current_database())) AS tamano_bd,
+       pg_size_pretty(pg_total_relation_size('ventas')) AS tamano_tabla_ventas;
+ tamano_bd | tamano_tabla_ventas 
+-----------+---------------------
+ 12 MB     | 4520 kB
+(1 row)
+
+
+-- Configuracion relevante
+SHOW max_connections;
+ max_connections 
+-----------------
+ 100
+(1 row)
+
+SHOW shared_buffers;
+ shared_buffers 
+----------------
+ 128MB
+(1 row)
+
