@@ -1,0 +1,55 @@
+bdventas> [Function: stage]
+bdventas> | | | | | | [Function: resumen]
+bdventas> 
+bdventas> 
+bdventas> 
+bdventas> 
+bdventas> --- cliente sin indice ---
+plan: COLLSCAN | ms: 110 | claves: 0 | docs examinados: 50000 | devueltos: 24
+
+bdventas> --- estado+fecha sin indice ---
+plan: COLLSCAN | ms: 24 | claves: 0 | docs examinados: 50000 | devueltos: 1075
+
+bdventas> 
+bdventas> 
+bdventas> idcliente_1
+bdventas> estado_1_fecha_venta_-1
+bdventas> 
+bdventas> 
+bdventas> --- cliente con indice ---
+plan: FETCH > IXSCAN | ms: 16 | claves: 24 | docs examinados: 24 | devueltos: 24
+
+bdventas> --- estado+fecha con indice ---
+plan: FETCH > IXSCAN | ms: 13 | claves: 1075 | docs examinados: 1075 | devueltos: 1075
+
+bdventas> 
+bdventas> 
+bdventas> | | | | | | | | | | [Function: docs]
+bdventas> true
+bdventas> idcliente_1
+bdventas> estado_1_fecha_venta_-1
+bdventas> fecha_venta_1
+bdventas> {
+  acknowledged: true,
+  insertedIds: {
+  }
+}
+bdventas> insercion 50,000 SIN indices: 871 ms
+
+bdventas> {
+  acknowledged: true,
+  insertedIds: {
+  }
+}
+bdventas> insercion 50,000 CON 3 indices: 1279 ms
+
+bdventas> true
+bdventas> 
+bdventas> --- indices de ventas ---
+
+bdventas> {
+  _id_: 507904,
+  idcliente_1: 299008,
+  'estado_1_fecha_venta_-1': 577536
+}
+

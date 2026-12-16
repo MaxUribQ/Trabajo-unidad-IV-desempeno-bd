@@ -1,0 +1,160 @@
+-- SIN INDICES
+EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM ventas WHERE idcliente = 101;
+                                              QUERY PLAN                                               
+-------------------------------------------------------------------------------------------------------
+ Seq Scan on ventas  (cost=0.00..1047.00 rows=24 width=36) (actual time=5.154..36.993 rows=24 loops=1)
+   Filter: (idcliente = 101)
+   Rows Removed by Filter: 49976
+   Buffers: shared hit=422
+ Planning:
+   Buffers: shared hit=75
+ Planning Time: 3.796 ms
+ Execution Time: 37.667 ms
+(8 rows)
+
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, importe FROM ventas
+WHERE estado = 'Pagada' AND fecha_venta >= DATE '2025-06-01' AND fecha_venta < DATE '2025-07-01';
+                                                          QUERY PLAN                                                          
+------------------------------------------------------------------------------------------------------------------------------
+ Seq Scan on ventas  (cost=0.00..1297.00 rows=1089 width=11) (actual time=0.010..3.511 rows=1075 loops=1)
+   Filter: ((fecha_venta >= '2025-06-01'::date) AND (fecha_venta < '2025-07-01'::date) AND ((estado)::text = 'Pagada'::text))
+   Rows Removed by Filter: 48925
+   Buffers: shared hit=422
+ Planning:
+   Buffers: shared hit=16
+ Planning Time: 0.488 ms
+ Execution Time: 3.579 ms
+(8 rows)
+
+
+--costo de insercion SIN indices
+CREATE TABLE ventas_ins (LIKE ventas INCLUDING DEFAULTS);
+CREATE TABLE
+EXPLAIN (ANALYZE) INSERT INTO ventas_ins (idcliente, fecha_venta, importe, estado, ciudad)
+SELECT idcliente, fecha_venta, importe, estado, ciudad FROM ventas;
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ Insert on ventas_ins  (cost=0.00..1172.00 rows=0 width=0) (actual time=147.052..147.052 rows=0 loops=1)
+   ->  Seq Scan on ventas  (cost=0.00..1172.00 rows=50000 width=36) (actual time=1.612..34.334 rows=50000 loops=1)
+ Planning Time: 0.819 ms
+ Execution Time: 147.680 ms
+(4 rows)
+
+TRUNCATE ventas_ins;
+TRUNCATE TABLE
+
+--crear INDICES
+CREATE INDEX idx_ventas_cliente ON ventas(idcliente);
+CREATE INDEX
+CREATE INDEX idx_ventas_estado_fecha ON ventas(estado, fecha_venta);
+CREATE INDEX
+ANALYZE ventas;
+ANALYZE
+
+-- CON los INDICES
+EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM ventas WHERE idcliente = 101;
+                                                         QUERY PLAN                                                          
+-----------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on ventas  (cost=4.48..83.61 rows=24 width=36) (actual time=0.426..0.455 rows=24 loops=1)
+   Recheck Cond: (idcliente = 101)
+   Heap Blocks: exact=22
+   Buffers: shared hit=22 read=2
+   ->  Bitmap Index Scan on idx_ventas_cliente  (cost=0.00..4.47 rows=24 width=0) (actual time=0.055..0.056 rows=24 loops=1)
+         Index Cond: (idcliente = 101)
+         Buffers: shared read=2
+ Planning:
+   Buffers: shared hit=24 read=2
+ Planning Time: 0.556 ms
+ Execution Time: 0.539 ms
+(11 rows)
+
+EXPLAIN (ANALYZE, BUFFERS) SELECT id, importe FROM ventas
+WHERE estado = 'Pagada' AND fecha_venta >= DATE '2025-06-01' AND fecha_venta < DATE '2025-07-01';
+                                                               QUERY PLAN                                                               
+----------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on ventas  (cost=21.59..461.84 rows=1043 width=11) (actual time=0.102..0.600 rows=1075 loops=1)
+   Recheck Cond: (((estado)::text = 'Pagada'::text) AND (fecha_venta >= '2025-06-01'::date) AND (fecha_venta < '2025-07-01'::date))
+   Heap Blocks: exact=397
+   Buffers: shared hit=397 read=2
+   ->  Bitmap Index Scan on idx_ventas_estado_fecha  (cost=0.00..21.33 rows=1043 width=0) (actual time=0.062..0.062 rows=1075 loops=1)
+         Index Cond: (((estado)::text = 'Pagada'::text) AND (fecha_venta >= '2025-06-01'::date) AND (fecha_venta < '2025-07-01'::date))
+         Buffers: shared read=2
+ Planning Time: 0.085 ms
+ Execution Time: 0.656 ms
+(9 rows)
+
+
+-- Funcion vs rango con indice en fecha_venta
+CREATE INDEX idx_ventas_fecha ON ventas(fecha_venta);
+CREATE INDEX
+ANALYZE ventas;
+ANALYZE
+EXPLAIN (ANALYZE, BUFFERS) SELECT id FROM ventas
+WHERE EXTRACT(YEAR FROM fecha_venta) = 2025 AND EXTRACT(MONTH FROM fecha_venta) = 6;
+                                                     QUERY PLAN                                                      
+---------------------------------------------------------------------------------------------------------------------
+ Seq Scan on ventas  (cost=0.00..1422.00 rows=1 width=4) (actual time=0.167..15.131 rows=2178 loops=1)
+   Filter: ((EXTRACT(year FROM fecha_venta) = '2025'::numeric) AND (EXTRACT(month FROM fecha_venta) = '6'::numeric))
+   Rows Removed by Filter: 47822
+   Buffers: shared hit=422
+ Planning:
+   Buffers: shared hit=11 read=1
+ Planning Time: 0.233 ms
+ Execution Time: 15.283 ms
+(8 rows)
+
+EXPLAIN (ANALYZE, BUFFERS) SELECT id FROM ventas
+WHERE fecha_venta >= DATE '2025-06-01' AND fecha_venta < DATE '2025-07-01';
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on ventas  (cost=30.56..485.16 rows=2173 width=4) (actual time=0.410..1.788 rows=2178 loops=1)
+   Recheck Cond: ((fecha_venta >= '2025-06-01'::date) AND (fecha_venta < '2025-07-01'::date))
+   Heap Blocks: exact=419
+   Buffers: shared hit=419 read=3
+   ->  Bitmap Index Scan on idx_ventas_fecha  (cost=0.00..30.02 rows=2173 width=0) (actual time=0.326..0.327 rows=2178 loops=1)
+         Index Cond: ((fecha_venta >= '2025-06-01'::date) AND (fecha_venta < '2025-07-01'::date))
+         Buffers: shared read=3
+ Planning:
+   Buffers: shared hit=6
+ Planning Time: 0.160 ms
+ Execution Time: 1.945 ms
+(11 rows)
+
+
+-- Costo de insercion CON varios indices (3 indices mas)
+CREATE INDEX t1 ON ventas_ins(idcliente);
+CREATE INDEX
+CREATE INDEX t2 ON ventas_ins(estado, fecha_venta);
+CREATE INDEX
+CREATE INDEX t3 ON ventas_ins(fecha_venta);
+CREATE INDEX
+EXPLAIN (ANALYZE) INSERT INTO ventas_ins (idcliente, fecha_venta, importe, estado, ciudad)
+SELECT idcliente, fecha_venta, importe, estado, ciudad FROM ventas;
+                                                    QUERY PLAN                                                     
+-------------------------------------------------------------------------------------------------------------------
+ Insert on ventas_ins  (cost=0.00..1172.00 rows=0 width=0) (actual time=552.849..552.850 rows=0 loops=1)
+   ->  Seq Scan on ventas  (cost=0.00..1172.00 rows=50000 width=36) (actual time=0.018..47.900 rows=50000 loops=1)
+ Planning Time: 0.124 ms
+ Execution Time: 552.879 ms
+(4 rows)
+
+DROP TABLE ventas_ins;
+DROP TABLE
+
+-- Tamaño de indices y tabla
+SELECT indexrelname, pg_size_pretty(pg_relation_size(indexrelid)) AS tamano
+FROM pg_stat_user_indexes WHERE relname = 'ventas';
+      indexrelname       | tamano  
+-------------------------+---------
+ ventas_pkey             | 1112 kB
+ idx_ventas_cliente      | 392 kB
+ idx_ventas_estado_fecha | 392 kB
+ idx_ventas_fecha        | 360 kB
+(4 rows)
+
+SELECT pg_size_pretty(pg_relation_size('ventas')) AS tamano_tabla;
+ tamano_tabla 
+--------------
+ 3376 kB
+(1 row)
+
