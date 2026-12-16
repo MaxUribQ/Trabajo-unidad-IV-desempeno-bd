@@ -1,0 +1,133 @@
+bdventas> [Function: stage]
+bdventas> | | | | | | | [Function: datos]
+bdventas> | | | | | [Function: medir]
+bdventas> 
+bdventas> ===== A. INDICE COMPUESTO: filtro + orden =====
+
+bdventas> 
+bdventas> --- sin indice (hint $natural) ---
+plan: SORT > COLLSCAN | ms: 93 | claves: 0 | docs examinados: 50000 | devueltos: 24905
+
+bdventas> --- con indice (estado, fecha_venta) ---
+plan: FETCH > IXSCAN | ms: 71 | claves: 24905 | docs examinados: 24905 | devueltos: 24905
+
+bdventas> 
+bdventas> ===== B. AGREGACION: top 10 clientes por ventas pagadas =====
+
+bdventas> | | | | | 
+bdventas> --- pipeline ($match usa el indice) ---
+plan: PROJECTION_SIMPLE > FETCH > IXSCAN | ms: 126 | claves: 24905 | docs examinados: 24905 | devueltos: 24905
+
+bdventas> [
+  {
+    _id: 181,
+    totalVentas: 207847.27,
+    operaciones: 21
+  },
+  {
+    _id: 1825,
+    totalVentas: 202591.41,
+    operaciones: 27
+  },
+  {
+    _id: 923,
+    totalVentas: 188266.35,
+    operaciones: 22
+  },
+  {
+    _id: 1332,
+    totalVentas: 185033.72,
+    operaciones: 20
+  },
+  {
+    _id: 1709,
+    totalVentas: 184949.14,
+    operaciones: 20
+  },
+  {
+    _id: 1671,
+    totalVentas: 182825.74,
+    operaciones: 25
+  },
+  {
+    _id: 870,
+    totalVentas: 180356.83,
+    operaciones: 20
+  },
+  {
+    _id: 1250,
+    totalVentas: 179983.32,
+    operaciones: 18
+  },
+  {
+    _id: 1346,
+    totalVentas: 179285.03,
+    operaciones: 24
+  },
+  {
+    _id: 533,
+    totalVentas: 179069.39,
+    operaciones: 23
+  }
+]
+
+bdventas> 
+bdventas> ===== C. DISENO: referenciado vs desnormalizado =====
+
+bdventas> true
+bdventas> | 
+bdventas> true
+bdventas> | | | | | | 
+bdventas> clientes: 2000 | ventas_desnorm: 50000
+
+bdventas> documento referenciado:
+{
+  _id: ObjectId('6b1f3eafa4273961dcda5613'),
+  id: 7106,
+  idcliente: 101,
+  fecha_venta: '2025-06-30',
+  importe: 3693.59,
+  estado: 'Pendiente',
+  ciudad: 'Mazatlan'
+}
+
+bdventas> documento desnormalizado:
+{
+  _id: ObjectId('6b1f3eafa4273961dcda5613'),
+  idcliente: 101,
+  fecha_venta: '2025-06-30',
+  importe: 3693.59,
+  estado: 'Pendiente',
+  ciudad: 'Mazatlan',
+  cliente: {
+    nombre: 'Cliente 101',
+    correo: 'cliente101@correo.com'
+  }
+}
+
+bdventas> 
+bdventas> | | | | | | 
+bdventas> | | | | 
+bdventas> lectura referenciada ($lookup): 66.4 ms promedio (5 corridas)
+
+bdventas> lectura desnormalizada: 60.4 ms promedio (5 corridas)
+
+bdventas> 
+bdventas> 
+bdventas> 
+bdventas> actualizar nombre REFERENCIADO: 1 documento(s), 36 ms
+
+bdventas> 1797460282857
+bdventas> {
+  acknowledged: true,
+  insertedId: null,
+  matchedCount: 24,
+  modifiedCount: 24,
+  upsertedCount: 0
+}
+bdventas> actualizar nombre DESNORMALIZADO: 24 documento(s), 50 ms
+
+bdventas> 
+bdventas> 
+bdventas> tamano datos ventas: 6595194 bytes | ventas_desnorm: 9840098 bytes
+
