@@ -1,0 +1,5 @@
+2026-12-17 21:54:23 | PostgreSQL | FALLO | duracion 9.7 s | codigo 1 | 0 bytes | C:\Users\jesus\Documents\LaboratorioPracticas-BD\Trabajo-unidad-IV-desempeno-bd\backups\bdventas-20261217-215413.dump
+ALERTA: respaldo de PostgreSQL fallo
+2026-12-17 21:54:23 | MongoDB | FALLO | duracion 0.2 s | codigo 1 | 0 bytes | C:\Users\jesus\Documents\LaboratorioPracticas-BD\Trabajo-unidad-IV-desempeno-bd\backups\bdventas-mongo-20261217-215413.archive.gz
+ALERTA: respaldo de MongoDB fallo
+2026-12-17 21:54:24 | Espacio libre: 193.6 GB (45.4 %)

@@ -1,0 +1,3 @@
+2026-12-17 21:59:30 | PostgreSQL | OK | duracion 0.7 s | codigo 0 | 651405 bytes | C:\Users\jesus\Documents\LaboratorioPracticas-BD\Trabajo-unidad-IV-desempeno-bd\backups\bdventas-20261217-215930.dump
+2026-12-17 21:59:32 | MongoDB | OK | duracion 1.0 s | codigo 0 | 2287535 bytes | C:\Users\jesus\Documents\LaboratorioPracticas-BD\Trabajo-unidad-IV-desempeno-bd\backups\bdventas-mongo-20261217-215930.archive.gz
+2026-12-17 21:59:32 | Espacio libre: 193.5 GB (45.4 %)
